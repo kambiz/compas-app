@@ -6,6 +6,10 @@ public class CompasUpdatesModule: Module {
   public func definition() -> ModuleDefinition {
     Name("CompasUpdates")
 
+    // Android opens the installer from a notification tap; iOS updates through the App Store.
+    Events("onAppUpdateInstallRequested")
+    Function("consumePendingAppUpdateInstall") { () -> Bool in false }
+
     AsyncFunction("fetchAppUpdateManifest") { (channel: String) -> [String: Any] in
       throw Exception(name: "ERR_UNSUPPORTED", description: "Application updates are not supported on iOS")
     }

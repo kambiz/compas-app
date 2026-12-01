@@ -43,7 +43,7 @@ public class CompasFilesModule: Module {
       self.hideInternalFolders()
     }
 
-    Events("onUploadProgress")
+    Events("onUploadProgress", "onDownloadProgress")
 
     AsyncFunction("uploadFile") { (taskId: String, url: String, fileUri: String, headers: [String: String], promise: Promise) in
       let file: URL
@@ -58,13 +58,17 @@ public class CompasFilesModule: Module {
       }
     }
 
-    AsyncFunction("downloadFile") { (taskId: String, url: String, fileUri: String, headers: [String: String], promise: Promise) in
+    // With `exclusive`, an existing file is never replaced: the body goes to the next free name
+    // ("Song (1).flac"), reported back as `savedPath`. Matches the Android module.
+    AsyncFunction("downloadFile") { (taskId: String, url: String, fileUri: String, headers: [String: String], exclusive: Bool, promise: Promise) in
       let file: URL
       do { file = try Self.fileURL(fileUri) } catch { promise.reject(error); return }
-      self.transfers.download(taskId: taskId, url: url, file: file, headers: headers) { result in
+      self.transfers.download(taskId: taskId, url: url, file: file, headers: headers, exclusive: exclusive, onProgress: { received, total in
+        self.sendEvent("onDownloadProgress", ["taskId": taskId, "received": Double(received), "total": Double(total)])
+      }) { result in
         switch result {
-        case .success(let (status, responseHeaders, errorBody)):
-          promise.resolve(["status": status, "headers": responseHeaders, "errorBody": errorBody])
+        case .success(let (status, responseHeaders, errorBody, savedPath)):
+          promise.resolve(["status": status, "headers": responseHeaders, "errorBody": errorBody, "savedPath": savedPath as Any])
         case .failure(let error): promise.reject(error)
         }
       }
@@ -76,6 +80,7 @@ public class CompasFilesModule: Module {
 
     // The app sandbox needs no grant: Documents is always readable and writable.
     Function("hasStorageAccess") { () -> Bool in true }
+    Function("hasWriteStorageAccess") { () -> Bool in true }
     Function("usesAllFilesAccess") { () -> Bool in false }
     Function("openAllFilesAccessSettings") { () -> Bool in false }
 
@@ -121,11 +126,31 @@ public class CompasFilesModule: Module {
       }
       return collected
     }
+
+    // Same rules as Android: the exact name (downloaded folders keep names like " Album"), no
+    // separators, only inside the app's Music folder.
+    AsyncFunction("createDirectory") { (parentPath: String, name: String) -> String in
+      if name.trimmingCharacters(in: .whitespaces).isEmpty || name == "." || name == ".." || name.contains("/") || name.contains("\\") {
+        throw pathError("Enter a valid folder name")
+      }
+      let parent = try self.resolveDirectory(parentPath)
+      let target = parent.appendingPathComponent(name, isDirectory: true)
+      let fm = FileManager.default
+      if !fm.fileExists(atPath: target.path) {
+        do { try fm.createDirectory(at: target, withIntermediateDirectories: false) }
+        catch { throw storageError("Could not create folder") }
+      }
+      guard Self.isDirectory(target) else { throw storageError("A file with that name already exists") }
+      return target.path
+    }
+
+    Function("fileExists") { (path: String) -> Bool in
+      guard path.hasPrefix("/") else { return false }
+      let url = URL(fileURLWithPath: path)
+      return self.isWithinDocuments(url) && FileManager.default.fileExists(atPath: url.path)
+    }
   }
 
-  // MARK: - Paths
-
-  /// Decodes a file:// URI (percent-encoded per segment by the JS side) to a file URL.
   static func fileURL(_ fileUri: String) throws -> URL {
     guard let parsed = URL(string: fileUri), parsed.scheme == "file" else {
       guard fileUri.hasPrefix("/") else { throw pathError("Expected a file URI") }
@@ -235,7 +260,9 @@ private final class TransferState {
   var uploadDone: ((Result<(Int, String), Error>) -> Void)?
   // Download
   var destination: URL?
-  var downloadDone: ((Result<(Int, [String: String], String), Error>) -> Void)?
+  var downloadDone: ((Result<(Int, [String: String], String, String?), Error>) -> Void)?
+  var exclusive = false
+  var savedPath: String?
   var status = 0
   var responseHeaders: [String: String] = [:]
   var errorBody = ""
@@ -290,14 +317,17 @@ final class PinSafeTransfers: NSObject, URLSessionDataDelegate, URLSessionDownlo
     start(task, state)
   }
 
-  func download(taskId: String, url: String, file: URL, headers: [String: String],
-                done: @escaping (Result<(Int, [String: String], String), Error>) -> Void) {
+  func download(taskId: String, url: String, file: URL, headers: [String: String], exclusive: Bool,
+                onProgress: @escaping (Int64, Int64) -> Void,
+                done: @escaping (Result<(Int, [String: String], String, String?), Error>) -> Void) {
     guard let target = URL(string: url) else { done(.failure(transferError("Invalid URL"))); return }
     var request = URLRequest(url: target)
     for (name, value) in headers { request.addValue(value, forHTTPHeaderField: name) }
     let task = session.downloadTask(with: request)
     let state = TransferState(taskId: taskId)
     state.destination = file
+    state.exclusive = exclusive
+    state.onProgress = onProgress
     state.downloadDone = done
     start(task, state)
   }
@@ -335,6 +365,30 @@ final class PinSafeTransfers: NSObject, URLSessionDataDelegate, URLSessionDownlo
     }
   }
 
+  func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
+                  totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
+    guard let state = state(for: downloadTask), let onProgress = state.onProgress else { return }
+    let now = Date().timeIntervalSince1970 * 1000
+    if totalBytesWritten == totalBytesExpectedToWrite || now - state.lastEmit >= progressIntervalMs {
+      state.lastEmit = now
+      onProgress(totalBytesWritten, totalBytesExpectedToWrite)
+    }
+  }
+
+  /// "Song.flac", then "Song (1).flac", "Song (2).flac"... like the Android module.
+  private static func nextFreeName(_ file: URL) throws -> URL {
+    let dir = file.deletingLastPathComponent()
+    let name = file.lastPathComponent
+    let dot = name.lastIndex(of: ".").flatMap { $0 > name.startIndex ? $0 : nil }
+    let stem = dot.map { String(name[..<$0]) } ?? name
+    let ext = dot.map { String(name[$0...]) } ?? ""
+    for i in 0..<1000 {
+      let candidate = i == 0 ? file : dir.appendingPathComponent("\(stem) (\(i))\(ext)")
+      if !FileManager.default.fileExists(atPath: candidate.path) { return candidate }
+    }
+    throw destinationError("No free file name in \(dir.lastPathComponent)")
+  }
+
   func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
     state(for: dataTask)?.body.append(data)
   }
@@ -352,8 +406,10 @@ final class PinSafeTransfers: NSObject, URLSessionDataDelegate, URLSessionDownlo
       guard let destination = state.destination else { return }
       do {
         let fm = FileManager.default
-        if fm.fileExists(atPath: destination.path) { try fm.removeItem(at: destination) }
-        try fm.moveItem(at: location, to: destination)
+        let target = state.exclusive ? try Self.nextFreeName(destination) : destination
+        if !state.exclusive, fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
+        try fm.moveItem(at: location, to: target)
+        state.savedPath = target.path
       } catch {
         state.failure = destinationError(error.localizedDescription)
       }
@@ -384,7 +440,7 @@ final class PinSafeTransfers: NSObject, URLSessionDataDelegate, URLSessionDownlo
       done(.success((status, String(decoding: state.body, as: UTF8.self))))
     } else if let done = state.downloadDone {
       if let failure = failure { return done(.failure(failure)) }
-      done(.success((state.status, state.responseHeaders, state.errorBody)))
+      done(.success((state.status, state.responseHeaders, state.errorBody, state.savedPath)))
     }
   }
 }
