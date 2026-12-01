@@ -14,6 +14,7 @@ import { ListRow } from './ListRow';
 import { ManualAddressEntry } from './ManualAddressEntry';
 import { PlayerRow } from './PlayerRow';
 import { useI18n } from '../../i18n';
+import { withAppName } from '../appName';
 
 export interface WifiPlayerListProps {
   state: RemoteUiState;
@@ -85,7 +86,7 @@ function renderDiscoveryNotice(status: ContentStatus, t: ReturnType<typeof useI1
   return status === ContentStatus.Error ? (
     <ListNotice
       title={t('Couldn’t search this network')}
-      body={t('Check that Wi-Fi is on and that Compás Remote may use the local network, then search again.')}
+      body={withAppName(t('Check that Wi-Fi is on and that Compás Remote may use the local network, then search again.'))}
     />
   ) : (
     <ListNotice

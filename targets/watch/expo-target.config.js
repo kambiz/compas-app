@@ -3,10 +3,10 @@
 module.exports = () => ({
   type: 'watch',
   name: 'CompasRemoteWatch',
-  displayName: 'compás',
+  displayName: 'Baton',
   // Appended to the iPhone app's bundle ID, so it follows any future ID change.
   bundleIdentifier: '.watchkitapp',
-  icon: '../../assets/icon.png',
+  icon: '../../assets/ios-icon.png',
   deploymentTarget: '10.0',
   frameworks: ['WatchConnectivity'],
 });

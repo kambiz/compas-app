@@ -2,7 +2,7 @@
 
 Everything App Store Connect asks for, drafted and ready to paste in. Character limits are Apple's; counts are shown where a limit applies.
 
-> **Before submitting:** the name, the bundle ID and the use of "compás" depend on the Compás author's answer. Items marked **⚠︎ author** must be confirmed first. Until then, everything below uses the working name "compás Remote".
+> **Name decided:** the iOS app is **Baton**, with bundle ID `com.kambiz.baton`, its own icon and no Compás logo. The description says what the app works with (Compás firmware on the HiBy R1), which is allowed; the name, icon and keywords avoid other companies' trademarks.
 
 ---
 
@@ -10,10 +10,10 @@ Everything App Store Connect asks for, drafted and ready to paste in. Character 
 
 | Field | Value | Notes |
 |---|---|---|
-| **Name** (max 30) | `compás Remote` (13) | ⚠︎ author. If the name isn't allowed, use something like `Remote for Compás` (17), or a name of your own. |
+| **Name** (max 30) | `Baton – Remote for DAPs` (23) | Search the App Store first to confirm no other app uses it. |
 | **Subtitle** (max 30) | `Control your HiBy R1 on Wi-Fi` (29) | |
-| **Bundle ID** | `com.<you>.compasremote` | ⚠︎ author. Permanent once registered. The watch app's ID follows it automatically (`.watchkitapp`). |
-| **SKU** | `compas-remote-ios` | Internal only; never shown. |
+| **Bundle ID** | `com.kambiz.baton` | Permanent once registered. The watch app is `com.kambiz.baton.watchkitapp`. |
+| **SKU** | `baton-ios` | Internal only; never shown. |
 | **Primary category** | Music | |
 | **Secondary category** | Utilities | |
 | **Content rights** | "Does not contain, show, or access third-party content" | The app only shows music the user already owns, read from their own player. |
@@ -33,7 +33,7 @@ A remote for Compás on the HiBy R1. Browse your library, manage the queue, send
 ### Description (max 4,000)
 
 ```
-compás Remote turns your iPhone, iPad or Apple Watch into a remote control for the HiBy R1 running the Compás firmware.
+Baton turns your iPhone, iPad or Apple Watch into a remote control for the HiBy R1 running the Compás firmware.
 
 Leave the player in your pocket, on your desk or plugged into your hi-fi, and control it from across the room.
 
@@ -52,7 +52,7 @@ YOUR LIBRARY
 FILE TRANSFER
 • Copy music from your iPhone or iPad to the player's SD card over Wi-Fi
 • Create, rename and remove folders on the card
-• Put files in the Files app under On My iPhone › compás › Music, or drag them in from a Mac with Finder
+• Put files in the Files app under On My iPhone › Baton › Music, or drag them in from a Mac with Finder
 
 APPLE WATCH
 • See the current song at a glance
@@ -72,17 +72,16 @@ REQUIREMENTS
 
 Bluetooth remote control isn't available on iPhone or iPad. The player's Bluetooth remote uses a kind of Bluetooth that iOS only allows for certified accessories, so this app connects over Wi-Fi.
 
-compás Remote is a community-made app and is not affiliated with HiBy.
+Baton is a community-made app and is not affiliated with HiBy or the Compás project.
 ```
 
-⚠︎ author: add a line here if the Compás project endorses the app, and adjust the last line to match.
 
 ### Keywords (max 100, comma-separated, no spaces after commas)
 
 ```
-hiby,r1,dap,remote,hifi,music player,firmware,flac,audiophile,wifi,playlist,library,transfer
+r1,hifi,music player,firmware,flac,audiophile,wifi,playlist,library,transfer,portable,conductor
 ```
-(92) Don't repeat words already in the name or subtitle; Apple indexes those separately.
+(95) Don't repeat words already in the name or subtitle; Apple indexes those separately.
 
 ### What's New (first release)
 
@@ -96,7 +95,7 @@ First release for iPhone, iPad and Apple Watch.
 |---|---|
 | **Support URL** (required) | `https://github.com/kambiz/compas-app/issues` |
 | **Marketing URL** (optional) | `https://github.com/kambiz/compas-app` |
-| **Privacy Policy URL** (required) | A page with the text in §5, for example `docs/app-store/privacy.md` published with GitHub Pages, or a page on compasplayer.org ⚠︎ author |
+| **Privacy Policy URL** (required) | A page with the text in §5, for example `docs/app-store/privacy.md` published with GitHub Pages |
 
 ## 4. App Privacy ("nutrition label")
 
@@ -117,9 +116,9 @@ Why that's accurate. Checked against the code on 2026-11-23; recheck before each
 ## 5. Privacy policy (text to publish)
 
 ```
-compás Remote — Privacy Policy
+Baton — Privacy Policy
 
-compás Remote does not collect, store or share any personal data with the developer or with third parties.
+Baton does not collect, store or share any personal data with the developer or with third parties.
 
 • Your player's address and PIN are stored only on your device and are sent only to your own player on your local network.
 • Your music library information and album covers are copied from your player and kept only on your device, so the app can show them quickly.
@@ -154,7 +153,7 @@ Reviewers won't have a HiBy R1, and Apple rejects apps it can't try (guideline 2
 ### Review Notes (paste)
 
 ```
-compás Remote is a remote control for the HiBy R1 digital audio player running the open-source Compás firmware (https://compasplayer.org). It requires that hardware on the same Wi-Fi network, so we have attached a demo video showing every feature with a real player.
+Baton is a remote control for the HiBy R1 digital audio player running the open-source Compás firmware (https://compasplayer.org). It requires that hardware on the same Wi-Fi network, so we have attached a demo video showing every feature with a real player.
 
 Why the app uses the local network: it finds the player with Bonjour (_compas-remote._tcp) and controls it over HTTP on the local network. Nothing is sent to the internet except anonymous checks of public firmware release pages on GitHub.
 
@@ -198,9 +197,9 @@ Tips:
 
 ## 10. Submission checklist
 
-- [ ] ⚠︎ author: name, use of "compás", bundle ID, and where to host the privacy policy
+- [x] Name (Baton), bundle ID (`com.kambiz.baton`) and icon decided
 - [ ] Apple Developer Program membership ($99/year) active
-- [ ] Final bundle ID set in `app.json` (`expo.ios.bundleIdentifier`). The watch ID follows it.
+- [x] Final bundle ID set in `app.json` (`expo.ios.bundleIdentifier`). The watch ID follows it.
 - [ ] Version `0.5.0` / build number set; bump the build number for every upload
 - [ ] App ID and App Store Connect record created with that bundle ID
 - [ ] Privacy policy page published (§5)

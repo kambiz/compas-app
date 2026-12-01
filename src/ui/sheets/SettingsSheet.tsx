@@ -25,6 +25,7 @@ import type { ConnectedPlayer } from '../useConnectedPlayer';
 import { useUpdates } from '../../updates/UpdatesProvider';
 import { LANGUAGE_OPTIONS, useI18n } from '../../i18n';
 import { Button } from '../components/Button';
+import { withAppName } from '../appName';
 
 export interface SettingsSheetProps {
   state: RemoteUiState;
@@ -159,8 +160,8 @@ function renderSettingsMain(props: SettingsSheetProps, view: SettingsView) {
             ? t('Player {playerVersion} · Firmware {firmwareVersion} · App {appVersion}', { playerVersion: state.playerVersion, firmwareVersion: updates.firmware.version, appVersion: updates.appVersion })
             : t('Firmware {version} · App {appVersion}', { version: updates.firmware.version, appVersion: updates.appVersion }))
           : (connected && state.playerVersion
-            ? t('Player {playerVersion} · Compás Remote {appVersion}', { playerVersion: state.playerVersion, appVersion: updates.appVersion })
-            : t('Compás Remote {version}', { version: updates.appVersion }))}
+            ? withAppName(t('Player {playerVersion} · Compás Remote {appVersion}', { playerVersion: state.playerVersion, appVersion: updates.appVersion }))
+            : withAppName(t('Compás Remote {version}', { version: updates.appVersion })))}
           trailing={<Icon name="chevronRight" size={CHEVRON_SIZE} />} onPress={() => { onClose(); onOpenUpdates(); }} />
       </Card>
       {renderSettingsPreferences(props, view)}

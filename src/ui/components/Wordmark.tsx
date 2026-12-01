@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform, Text } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { usePalette } from '../PaletteProvider';
 
@@ -16,6 +17,18 @@ export interface WordmarkProps {
 
 export function Wordmark({ height = 26, color }: WordmarkProps) {
   const palette = usePalette();
+  if (Platform.OS === 'ios') {
+    // The iOS app is "Baton", so it doesn't carry the Compás boot-logo wordmark.
+    return (
+      <Text
+        accessibilityRole="header"
+        allowFontScaling={false}
+        style={{ fontSize: height * 1.15, lineHeight: height * 1.4, fontWeight: '300', letterSpacing: 0.5, color: color ?? palette.ink }}
+      >
+        baton
+      </Text>
+    );
+  }
   return (
     <Svg width={height * ASPECT} height={height} viewBox={VIEW_BOX} accessibilityRole="image" accessibilityLabel="Compás">
       <Path d={PATH} fill={color ?? palette.ink} />

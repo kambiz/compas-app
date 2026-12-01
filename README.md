@@ -1,6 +1,8 @@
-# compás Remote for iPhone, iPad and Apple Watch
+# Baton: a remote for Compás on iPhone, iPad and Apple Watch
 
-An unofficial port of the [Compás Remote](https://github.com/Starnished66/compas-app) companion app to Apple platforms.
+<img src="assets/ios-icon.png" width="96" alt="Baton app icon" align="right">
+
+**Baton** is an unofficial port of the [Compás Remote](https://github.com/Starnished66/compas-app) companion app to Apple platforms. It's published under its own name and icon because it isn't affiliated with the Compás project; on Android the original app keeps its name.
 
 [Compás](https://compasplayer.org/) is custom firmware for the HiBy R1 digital audio player. Compás Remote lets a phone control the player: what's playing, the queue, the library, playlists, and copying music to its SD card. The original app is Android-only. This fork adds iOS, iPadOS and watchOS support.
 
@@ -53,13 +55,13 @@ Taken in the iOS Simulator connected to a real HiBy R1. Full-size App Store vers
 
 A small SwiftUI watch app shows the current song and artist, with previous, play/pause and next buttons, and volume on the Digital Crown.
 
-The watch never talks to the player directly. It sends each command to the iPhone app, which forwards it to the player over Wi-Fi. Your iPhone needs to be nearby with the compás app installed and connected to the player at least once.
+The watch never talks to the player directly. It sends each command to the iPhone app, which forwards it to the player over Wi-Fi. Your iPhone needs to be nearby with Baton installed and connected to the player at least once.
 
 ## Limitations on iOS
 
 - **Wi-Fi only.** The player's Bluetooth remote uses Bluetooth Classic (RFCOMM/SPP). iOS only allows that for Apple MFi-certified accessories, so the Bluetooth option is hidden on iPhone and iPad. If the firmware ever adds Bluetooth Low Energy, it could be supported.
 - **No in-app updates.** The Android app can download and install its own updates. On iOS, updates come through the App Store.
-- **Music folder.** iOS apps can't browse the whole phone. To send music to the player, put it in **Files → On My iPhone → compás → Music** (or drag it in from a Mac with Finder), then use the Transfer tab.
+- **Music folder.** iOS apps can't browse the whole phone. To send music to the player, put it in **Files → On My iPhone → Baton → Music** (or drag it in from a Mac with Finder), then use the Transfer tab.
 
 ---
 
@@ -123,7 +125,7 @@ Changes to shared code are kept small and are mostly behind `Platform.OS` checks
 - [x] File transfers, iPad layout, iOS wording, polish
 - [x] Apple Watch remote
 - [ ] Test on a real iPhone and Apple Watch
-- [ ] Final app name and bundle ID (waiting on the Compás author)
+- [x] App name, bundle ID and icon (Baton, `com.kambiz.baton`)
 - [ ] TestFlight beta
 - [ ] App Store release
 - [ ] Lock-screen controls (Live Activity / Now Playing)
@@ -133,7 +135,6 @@ Changes to shared code are kept small and are mostly behind `Platform.OS` checks
 - Deleting a folder on the player's SD card only works when the folder is empty; otherwise the app shows "Could not complete the selected action." The player refuses the request, so the fix is either a recursive delete in the app or a clearer message. The confirmation also says "Delete file?" for folders.
 - After removing a song from Up Next, it stays listed for about 5 seconds until the next status update.
 - The player can take a few seconds to report a track or volume change, so the Apple Watch may briefly show the previous song.
-- The iOS bundle ID is currently `com.compas.remote`, borrowed from the Android app. It must change before an App Store release.
 - While the player is playing, it refuses album-cover requests (HTTP 503, "busy"). A first library sync started during playback therefore waits ("Library sync paused") and finishes once playback is paused. The app now backs off (2 s, doubling to 30 s) instead of retrying several times a second; the same fix would help Android.
 
 ## Keeping up with the original app
@@ -157,3 +158,4 @@ The aim is to offer the iOS work back to the original project.
 - **App:** the Compás Remote app and Compás firmware are by the [Compás project](https://compasplayer.org/) and their contributors. All original code belongs to them.
 - **Port:** the iOS, iPadOS and watchOS work in this fork follows the original repository's [LICENSE](LICENSE).
 - **Names:** "Compás", "compás" and "HiBy" are the names of their respective owners. They're used here only to describe what this app works with.
+- **Baton icon:** drawn by `scripts/make-ios-icon.swift`; run `swift scripts/make-ios-icon.swift assets/ios-icon.png` to regenerate it.
