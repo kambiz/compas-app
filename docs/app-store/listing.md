@@ -143,6 +143,8 @@ Reviewers won't have a HiBy R1, and Apple rejects apps it can't try (guideline 2
 
 ### Demo video, about 2–3 minutes, recorded on a real iPhone
 
+Full shot-by-shot script: [`demo-video-script.md`](demo-video-script.md).
+
 1. Open the app. Show the Local Network permission prompt and tap Allow.
 2. Show the R1 found automatically under "On this network". Enter the PIN; show the player screen where the PIN appears.
 3. On Now Playing: play/pause, skip, volume. Show the R1 responding on camera.
