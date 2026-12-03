@@ -201,10 +201,10 @@ Tips:
 - [x] Apple Developer Program membership ($99/year) active
 - [x] Final bundle ID set in `app.json` (`expo.ios.bundleIdentifier`). The watch ID follows it.
 - [x] Version `1.0.0`, build `1` set (`expo.ios.version` / `expo.ios.buildNumber`; Android keeps its own version). Bump the build number for every upload
-- [ ] App ID and App Store Connect record created with that bundle ID
+- [x] App ID and App Store Connect record created with that bundle ID (Apple ID 6842470451)
 - [x] Privacy policy page published (§5): `docs/app-store/privacy.md`
 - [x] Release build archived and exported (signed for the App Store)
-- [ ] Uploaded to App Store Connect
+- [x] Uploaded to App Store Connect (1.0.0 build 1, 2026-12-03)
 
 **How to archive (no registered device needed):** archive unsigned, then let the export sign it for the App Store:
 
