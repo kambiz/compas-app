@@ -95,7 +95,7 @@ First release for iPhone, iPad and Apple Watch.
 |---|---|
 | **Support URL** (required) | `https://github.com/kambiz/compas-app/issues` |
 | **Marketing URL** (optional) | `https://github.com/kambiz/compas-app` |
-| **Privacy Policy URL** (required) | A page with the text in §5, for example `docs/app-store/privacy.md` published with GitHub Pages |
+| **Privacy Policy URL** (required) | `https://github.com/kambiz/compas-app/blob/ios-port/docs/app-store/privacy.md` (the text in §5) |
 
 ## 4. App Privacy ("nutrition label")
 
@@ -198,11 +198,11 @@ Tips:
 ## 10. Submission checklist
 
 - [x] Name (Baton), bundle ID (`com.kambiz.baton`) and icon decided
-- [ ] Apple Developer Program membership ($99/year) active
+- [x] Apple Developer Program membership ($99/year) active
 - [x] Final bundle ID set in `app.json` (`expo.ios.bundleIdentifier`). The watch ID follows it.
-- [ ] Version `0.5.0` / build number set; bump the build number for every upload
+- [x] Version `1.0.0`, build `1` set (`expo.ios.version` / `expo.ios.buildNumber`; Android keeps its own version). Bump the build number for every upload
 - [ ] App ID and App Store Connect record created with that bundle ID
-- [ ] Privacy policy page published (§5)
+- [x] Privacy policy page published (§5): `docs/app-store/privacy.md`
 - [ ] Release build archived in Xcode (Product → Archive) and uploaded
 - [ ] TestFlight: install on your own iPhone and Apple Watch; test the watch buttons and Crown volume, and relaying while the phone is locked
 - [ ] Screenshots (§9), description, keywords, URLs entered

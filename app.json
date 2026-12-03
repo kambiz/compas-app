@@ -9,6 +9,8 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kambiz.baton",
+      "version": "1.0.0",
+      "buildNumber": "1",
       "icon": "./assets/ios-icon.png",
       "infoPlist": {
         "CFBundleDisplayName": "Baton"
