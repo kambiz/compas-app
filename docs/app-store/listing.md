@@ -203,7 +203,20 @@ Tips:
 - [x] Version `1.0.0`, build `1` set (`expo.ios.version` / `expo.ios.buildNumber`; Android keeps its own version). Bump the build number for every upload
 - [ ] App ID and App Store Connect record created with that bundle ID
 - [x] Privacy policy page published (§5): `docs/app-store/privacy.md`
-- [ ] Release build archived in Xcode (Product → Archive) and uploaded
+- [x] Release build archived and exported (signed for the App Store)
+- [ ] Uploaded to App Store Connect
+
+**How to archive (no registered device needed):** archive unsigned, then let the export sign it for the App Store:
+
+```bash
+cd ios
+xcodebuild -workspace comps.xcworkspace -scheme comps -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath ~/Desktop/Baton.xcarchive CODE_SIGNING_ALLOWED=NO archive
+xcodebuild -exportArchive -archivePath ~/Desktop/Baton.xcarchive \
+  -exportOptionsPlist ExportOptions.plist -exportPath ~/Desktop/Baton-export -allowProvisioningUpdates
+```
+
+`ExportOptions.plist`: `method` = `app-store-connect`, `signingStyle` = `automatic`, `teamID` = `SUBRA7756A`; set `destination` to `upload` to send it straight to App Store Connect. A plain Xcode Product → Archive also works once an iPhone is registered to the team.
 - [ ] TestFlight: install on your own iPhone and Apple Watch; test the watch buttons and Crown volume, and relaying while the phone is locked
 - [ ] Screenshots (§9), description, keywords, URLs entered
 - [ ] App Privacy: Data Not Collected (§4)
