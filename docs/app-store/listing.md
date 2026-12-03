@@ -219,9 +219,10 @@ xcodebuild -exportArchive -archivePath ~/Desktop/Baton.xcarchive \
 `ExportOptions.plist`: `method` = `app-store-connect`, `signingStyle` = `automatic`, `teamID` = `SUBRA7756A`; set `destination` to `upload` to send it straight to App Store Connect. A plain Xcode Product → Archive also works once an iPhone is registered to the team.
 - [ ] TestFlight: install on your own iPhone and Apple Watch; test the watch buttons and Crown volume, and relaying while the phone is locked
 - [x] Description, keywords, URLs, categories, price (Free), availability entered (2026-12-03)
-- [ ] Screenshots (§9) uploaded
+- [ ] Screenshots (§9) uploaded — iPhone done (use `iphone-6.3`, 1206 × 2622, no alpha; the slot is on the version page's "App Previews and Screenshots" tab, visible only in a wide window); iPad and Watch to check
 - [ ] App Privacy: Data Not Collected (§4) — answered; click Publish
 - [x] Age rating: 4+ (§6)
 - [x] Review Notes and build 1 attached (§7)
 - [ ] Contact details and demo video attached (§7)
-- [ ] Submit for review
+- [ ] EU trader status: declare non-trader (App Compliance)
+- [ ] Submit for review (Add for Review → Submit)
